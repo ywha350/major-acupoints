@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | 주요경혈 | 기존 이미지 플래시카드 | 51 | `public/data/cards.json` |
 | 장부생리 | OX 문제·정답·해설·출처 | 321 | `public/data/jangbu.json` |
+| 한의학입문 · 고난도 OX 200제 | 기말고사 20개 단원 · OX 문제·정답·중요도 | 200 | `public/data/hanui-intro.json` |
 | 김우진 의학용어 A · 최우선 | 한글 → 영어·설명·출처 | 156 | `public/data/kimwoojin-a.json` |
 | 김우진 의학용어 B · 중요 | 한글 → 영어·설명·출처 | 217 | `public/data/kimwoojin-b.json` |
 | 김우진 의학용어 C · 보충 | 한글 → 영어·설명·출처 | 96 | `public/data/kimwoojin-c.json` |

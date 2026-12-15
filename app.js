@@ -315,7 +315,10 @@ function renderCard() {
   const cardElement = document.createElement("div");
   cardElement.className = activeDeck.type !== "image" ? "card text-card" : "card";
   if (isOx) {
-    cardElement.append(text("p", "eyebrow", `장부생리 · ${card.section}`), text("h1", "statement", card.prompt));
+    const details = [activeDeck.name, card.section];
+    if (card.number) details.push(`${card.number}번`);
+    if (card.importance) details.push(`중요도 ${card.importance}`);
+    cardElement.append(text("p", "eyebrow", details.join(" · ")), text("h1", "statement", card.prompt));
     if (session.revealed) {
       const answer = document.createElement("div");
       answer.className = "answer-panel";
@@ -324,11 +327,9 @@ function renderCard() {
         answer.append(text("p", `answer-result ${correct ? "correct" : "incorrect"}`,
           `${correct ? "맞았어요" : "다시 확인해 보세요"} · 내 답 ${session.chosenAnswer}`));
       }
-      answer.append(
-        text("p", "answer-value", `정답 ${card.answer}`),
-        text("p", "explanation", card.explanation),
-        text("p", "source", card.source),
-      );
+      answer.append(text("p", "answer-value", `정답 ${card.answer}`));
+      if (card.explanation) answer.append(text("p", "explanation", card.explanation));
+      if (card.source) answer.append(text("p", "source", card.source));
       cardElement.append(answer);
     } else {
       cardElement.append(text("p", "answer-hint", "맞으면 O, 틀리면 X를 선택하세요."));

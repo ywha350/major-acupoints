@@ -14,6 +14,13 @@
     "path": "data/jangbu.json"
   },
   {
+    "id": "hanui-intro",
+    "name": "한의학입문 · 고난도 OX 200제",
+    "description": "기말고사 20개 단원 · ★★★ 우선 복습 40문항 · ★★ 기본 복습 160문항",
+    "type": "ox",
+    "path": "data/hanui-intro.json"
+  },
+  {
     "id": "kimwoojin-a",
     "name": "김우진 의학용어 A · 최우선",
     "description": "한글 용어 → 영어 · 설명 · 출처",

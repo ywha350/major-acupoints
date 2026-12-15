@@ -183,6 +183,16 @@ test("both decks work offline after the PWA has cached them", async ({ page, con
   expect(cached).toContain(`/${imageCards[0].frontImage}`);
   await context.setOffline(true);
   await page.reload();
+  await openDeck(page, "hanui-intro");
+  await startAll(page);
+  const introCards = JSON.parse(readFileSync("public/data/hanui-intro.json", "utf8"));
+  const prompt = await page.locator(".statement").textContent();
+  const card = introCards.find((item) => item.prompt === prompt);
+  await expect(page.locator(".eyebrow")).toHaveText(`한의학입문 · 고난도 OX 200제 · ${card.section} · ${card.number}번 · 중요도 ${card.importance}`);
+  await page.locator(`[data-answer="${card.answer}"]`).click();
+  await expect(page.locator(".answer-value")).toHaveText(`정답 ${card.answer}`);
+  await page.locator('[data-grade="middle"]').click();
+  await expect(page.locator(".progress-label")).toHaveText("2 / 200");
   for (const letter of ["a", "b", "c"]) {
     await openDeck(page, `kimyangseok-${letter}`);
     await startAll(page);
