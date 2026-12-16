@@ -215,6 +215,8 @@ function getCardsFor(mode) {
 }
 
 function deckTypeLabel(deck) {
+  if (deck.format === "essay") return "서술형 문제";
+  if (deck.format === "short") return "단답형 문제";
   return { ox: "OX 퀴즈", text: "단어 카드", image: "이미지 카드" }[deck.type];
 }
 
@@ -337,11 +339,16 @@ function renderCard() {
   } else if (activeDeck.type === "text") {
     // A reversed deck shows the English term first and the Korean meaning behind it.
     const [front, back] = activeDeck.reversed ? [card.answer, card.prompt] : [card.prompt, card.answer];
-    cardElement.append(text("p", "eyebrow", activeDeck.name), text("h1", "statement", front));
+    const isEssay = activeDeck.format === "essay";
+    const title = activeDeck.format ? `${activeDeck.name} · ${card.section}` : activeDeck.name;
+    cardElement.append(text("p", "eyebrow", title), text("h1", "statement", front));
     if (session.revealed) {
       const answer = document.createElement("div");
       answer.className = "answer-panel";
-      answer.append(text("p", "answer-value", back), text("p", "explanation", card.explanation), text("p", "source", card.source));
+      if (isEssay) answer.append(text("h2", "answer-heading", "모범답안"));
+      answer.append(text("p", "answer-value", back));
+      if (isEssay) answer.append(text("h2", "answer-heading", "채점 핵심어"));
+      answer.append(text("p", "explanation", card.explanation), text("p", "source", card.source));
       if (card.audio) {
         answer.append(text("p", "source", "영어 용어 발음 듣기 · 미국 영어 합성 음성"));
         const audio = document.createElement("audio");
@@ -360,7 +367,12 @@ function renderCard() {
       }
       cardElement.append(answer);
     } else {
-      cardElement.append(text("p", "answer-hint", activeDeck.reversed ? "한국어 뜻을 떠올린 뒤 정답을 확인하세요." : "영어 용어를 떠올린 뒤 정답을 확인하세요."));
+      const hints = {
+        essay: "답을 문장으로 정리한 뒤 모범답안과 핵심어를 확인하세요.",
+        short: "짧게 답해 본 뒤 정답과 해설을 확인하세요.",
+      };
+      const hint = hints[activeDeck.format] ?? (activeDeck.reversed ? "한국어 뜻을 떠올린 뒤 정답을 확인하세요." : "영어 용어를 떠올린 뒤 정답을 확인하세요.");
+      cardElement.append(text("p", "answer-hint", hint));
       cardElement.addEventListener("click", () => runAction(() => reveal()));
     }
   } else {

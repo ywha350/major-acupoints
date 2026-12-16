@@ -1,5 +1,21 @@
 [
   {
+    "id": "kimyangseok-essay",
+    "name": "김양석 의학용어 · 서술형",
+    "description": "네트워크 약리학 · CRISPR-Cas9 · 두 기술 비교와 한약 연구 사례",
+    "type": "text",
+    "format": "essay",
+    "path": "data/kimyangseok-essay.json"
+  },
+  {
+    "id": "kimwoojin-short",
+    "name": "김우진 의학용어 · 단답형",
+    "description": "필수 암기와 이해 · 소화·비뇨·남녀 생식·내분비·신경계",
+    "type": "text",
+    "format": "short",
+    "path": "data/kimwoojin-short.json"
+  },
+  {
     "id": "acupoints",
     "name": "주요경혈",
     "description": "경혈 이름 · 위치 · 적응증",

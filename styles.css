@@ -339,6 +339,8 @@ button {
 .correct { color: var(--perfect); }
 .incorrect { color: var(--fail); }
 .answer-value { margin: 0 0 14px; color: var(--accent); font-size: 1.55rem; font-weight: 800; }
+.answer-heading { margin: 0 0 6px; color: var(--accent); font-size: 0.9rem; }
+.answer-heading + .answer-value { color: var(--text); font-size: 1.05rem; font-weight: 450; line-height: 1.85; }
 .explanation { margin: 0; line-height: 1.85; white-space: pre-wrap; }
 .source { margin: 20px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.6; }
 .ox-actions { grid-template-columns: repeat(2, 1fr); }

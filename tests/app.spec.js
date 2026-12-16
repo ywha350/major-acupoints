@@ -164,7 +164,7 @@ test("legacy progress and last-card session resume without migration loss", asyn
   await expect(page.locator('[data-mode="fail"] .count')).toHaveText("0");
 });
 
-test("both decks work offline after the PWA has cached them", async ({ page, context }) => {
+test("study decks work offline after the PWA has cached them", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -178,11 +178,19 @@ test("both decks work offline after the PWA has cached them", async ({ page, con
     return (await cache.keys()).map((request) => new URL(request.url).pathname);
   });
   expect(cached).toContain("/data/jangbu.json");
+  expect(cached).toContain("/data/kimyangseok-essay.json");
+  expect(cached).toContain("/data/kimwoojin-short.json");
   for (const letter of ["a", "b", "c"]) expect(cached).toContain(`/data/kimwoojin-${letter}.json`);
   for (const letter of ["a", "b", "c"]) expect(cached).toContain(`/data/kimyangseok-${letter}.json`);
   expect(cached).toContain(`/${imageCards[0].frontImage}`);
   await context.setOffline(true);
   await page.reload();
+  for (const id of ["kimyangseok-essay", "kimwoojin-short"]) {
+    await openDeck(page, id);
+    await startAll(page);
+    await page.locator(".reveal-button").click();
+    await expect(page.locator(".source")).toContainText("쪽");
+  }
   await openDeck(page, "hanui-intro");
   await startAll(page);
   const introCards = JSON.parse(readFileSync("public/data/hanui-intro.json", "utf8"));
@@ -217,6 +225,36 @@ test("both decks work offline after the PWA has cached them", async ({ page, con
   await expect.poll(() => page.locator(".card img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
   await page.getByRole("button", { name: "정답 보기", exact: true }).click();
   await expect.poll(() => page.locator(".card img").evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+});
+
+test("medical exam cards reveal model answers and keep separate progress", async ({ page }) => {
+  await page.goto("/");
+  for (const [id, format, count] of [["kimyangseok-essay", "서술형", 12], ["kimwoojin-short", "단답형", 130]]) {
+    const cards = JSON.parse(readFileSync(`public/data/${id}.json`, "utf8"));
+    expect(new Set(cards.map(card => card.id)).size).toBe(count);
+    expect(new Set(cards.map(card => card.prompt)).size).toBe(count);
+    await openDeck(page, id);
+    await expect(page.locator(".menu-description")).toHaveText(`${format} 문제 · ${count}장`);
+    await startAll(page);
+    const prompt = await page.locator(".statement").textContent();
+    const card = cards.find(item => item.prompt === prompt);
+    await expect(page.locator(".eyebrow")).toContainText(card.section);
+    await expect(page.locator(".answer-hint")).not.toContainText("영어 용어");
+    await expect(page.locator(".answer-panel")).toHaveCount(0);
+    await page.locator(".reveal-button").click();
+    if (format === "서술형") await expect(page.locator(".answer-heading")).toHaveText(["모범답안", "채점 핵심어"]);
+    else await expect(page.locator(".answer-heading")).toHaveCount(0);
+    await expect(page.locator(".answer-value")).toHaveText(card.answer);
+    await expect(page.locator(".explanation")).toHaveText(card.explanation);
+    await expect(page.locator(".source")).toHaveText(card.source);
+    await page.locator('[data-grade="middle"]').click();
+    await expect(page.locator(".progress-label")).toHaveText(`2 / ${count}`);
+  }
+  await page.reload();
+  for (const id of ["kimyangseok-essay", "kimwoojin-short"]) {
+    await openDeck(page, id);
+    await expect(page.locator('[data-mode="middle"] .count')).toHaveText("1");
+  }
 });
 
 test("small screens keep navigation and answer controls accessible", async ({ page }, testInfo) => {
